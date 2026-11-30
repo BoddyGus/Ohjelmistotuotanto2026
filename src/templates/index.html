@@ -50,6 +50,8 @@
   </li>
   {% endfor %}
 </ul>
+{% elif filters_active %}
+<p class="empty-message">No references match the selected filters.</p>
 {% else %}
 <p class="empty-message">No references have been added.</p>
 {% endif %}
