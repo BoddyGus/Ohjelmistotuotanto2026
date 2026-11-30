@@ -4,11 +4,13 @@ from sqlalchemy.exc import IntegrityError
 from db_helper import reset_db
 from repositories.reference_repository import (
     get_references,
+    filter_references,
     add_reference,
     get_reference,
     delete_reference,
     update_reference,
 )
+
 from reference_validation import (
     ReferenceValidationError,
     is_duplicate_citation_key,
@@ -22,11 +24,23 @@ from repositories.bibtex_formatter import (
     format_book_reference,
 )
 
-
 @app.route("/")
 def index():
-    references = get_references()
-    return render_template("index.html", references=references)
+    filters = {
+        "author": request.args.get("author", "").strip(),
+        "year": request.args.get("year", "").strip(),
+        "publication": request.args.get("publication", "").strip(),
+    }
+    all_references = get_references()
+    references = filter_references(all_references, **filters)
+    filters_active = any(filters.values())
+
+    return render_template(
+        "index.html",
+        references=references,
+        filters=filters,
+        filters_active=filters_active,
+    )
 
 
 @app.route("/new_reference", methods=["GET", "POST"])
