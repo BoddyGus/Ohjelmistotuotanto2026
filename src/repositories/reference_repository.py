@@ -15,6 +15,24 @@ def get_references():
     ]
 
 
+def filter_references(references, author=None, year=None, publication=None):
+    """Return references that match all given filters. Empty filters are ignored."""
+    author = (author or "").strip().lower()
+    publication = (publication or "").strip().lower()
+    year = str(year).strip() if year else ""
+
+    result = []
+    for ref in references:
+        if author and author not in ref.author.lower():
+            continue
+        if year and str(ref.year) != year:
+            continue
+        if publication and publication not in (ref.publication or "").lower():
+            continue
+        result.append(ref)
+    return result
+
+
 def add_reference(citation_key, reference_type, author, title, year, publication):
     db.session.execute(
         text("""
