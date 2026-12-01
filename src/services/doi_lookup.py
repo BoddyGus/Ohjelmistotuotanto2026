@@ -38,13 +38,6 @@ def normalize_doi(value):
     return doi
 
 
-def citation_key_from_doi(doi):
-    """Create a BibTeX-friendly, deterministic citation key from a DOI."""
-    normalized = normalize_doi(doi).lower()
-    key = re.sub(r"[^a-z0-9]+", "_", normalized).strip("_")
-    return f"doi_{key}"
-
-
 def _first_value(value):
     if isinstance(value, list):
         return value[0] if value else ""
@@ -95,7 +88,7 @@ def _to_reference_fields(message, doi):
 
     fields = {
         "doi": doi,
-        "citation_key": citation_key_from_doi(doi),
+        "citation_key": "",
         "type": reference_type,
         "author": _authors(message),
         "title": title,

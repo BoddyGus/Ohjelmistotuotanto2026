@@ -5,7 +5,6 @@ from services.doi_lookup import (
     InvalidDoiError,
     MetadataNotFoundError,
     MetadataProviderError,
-    citation_key_from_doi,
     lookup_doi,
     normalize_doi,
 )
@@ -32,11 +31,7 @@ def test_invalid_doi_is_rejected(doi):
         lookup_doi(doi)
 
 
-def test_citation_key_is_generated_from_doi():
-    assert citation_key_from_doi("10.1038/nphys1170") == "doi_10_1038_nphys1170"
-
-
-def test_lookup_maps_crossref_metadata_and_builds_citation_key(monkeypatch):
+def test_lookup_maps_crossref_metadata_without_filling_citation_key(monkeypatch):
     payload = {
         "message": {
             "type": "journal-article",
@@ -58,7 +53,7 @@ def test_lookup_maps_crossref_metadata_and_builds_citation_key(monkeypatch):
 
     assert fields == {
         "doi": "10.1234/example.1",
-        "citation_key": "doi_10_1234_example_1",
+        "citation_key": "",
         "type": "article",
         "author": "Lovelace, Ada and Analytical Engine Society",
         "title": "A useful article",
