@@ -53,7 +53,7 @@ def test_lookup_maps_crossref_metadata_and_generates_citation_key(monkeypatch):
 
     assert fields == {
         "doi": "10.1234/example.1",
-        "citation_key": "lovelace2020",
+        "citation_key": "Lovelace2020",
         "type": "article",
         "author": "Lovelace, Ada and Analytical Engine Society",
         "title": "A useful article",
@@ -88,7 +88,7 @@ def test_citation_key_uses_only_the_surname_and_year(monkeypatch):
         lambda url, timeout: FakeResponse(payload),
     )
 
-    assert lookup_doi("10.1234/example")["citation_key"] == "garciamarquez2024"
+    assert lookup_doi("10.1234/example")["citation_key"] == "Garciamarquez2024"
 
 
 def test_citation_key_is_blank_when_author_or_year_is_unavailable(monkeypatch):
