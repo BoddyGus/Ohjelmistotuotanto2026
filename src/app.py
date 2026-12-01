@@ -18,6 +18,7 @@ from reference_validation import (
 )
 from reference_types import get_reference_type
 from config import app, db, test_env
+from services.doi_lookup import DoiLookupError, lookup_doi
 from repositories.bibtex_formatter import (
     format_inproceeding_reference,
     format_article_reference,
@@ -74,6 +75,23 @@ def new_reference():
 
     flash("Reference added successfully.", "success")
     return redirect(url_for("index"))
+
+
+@app.route("/lookup_doi", methods=["POST"])
+def lookup_doi_view():
+    doi = request.form.get("doi", "").strip()
+    try:
+        form_data = lookup_doi(doi)
+    except DoiLookupError as error:
+        flash(str(error))
+        return render_template(
+            "add_reference.html",
+            form_data={"doi": doi},
+            editing=False,
+        ), 400
+
+    flash("DOI metadata retrieved. Review the fields before adding the reference.", "success")
+    return render_template("add_reference.html", form_data=form_data, editing=False)
 
 
 @app.route("/references/<int:reference_id>")
