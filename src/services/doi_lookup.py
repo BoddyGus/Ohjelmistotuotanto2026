@@ -80,7 +80,8 @@ def _citation_key(message, year):
 
     ascii_surname = unicodedata.normalize("NFKD", surname).encode("ascii", "ignore").decode()
     surname_key = re.sub(r"[^a-zA-Z0-9]", "", ascii_surname).lower()
-    return f"{surname_key}{year}" if surname_key else ""
+    formatted_surname = surname_key.capitalize()
+    return f"{formatted_surname}{year}" if surname_key else ""
 
 
 def _reference_type(message):
