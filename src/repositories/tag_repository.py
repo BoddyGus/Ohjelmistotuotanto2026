@@ -56,3 +56,25 @@ def get_tags_for_reference(reference_id):
             {"reference_id": reference_id},
     )
     return [Tag(row[0], row[1]) for row in result.fetchall()]
+
+def set_tags_for_reference(reference_id, tag_ids):
+    db.session.execute(
+        text("""
+            DELETE FROM reference_tags
+            WHERE reference_id = :reference_id
+        """),
+        {"reference_id": reference_id},
+    )
+    assingments = [
+        {"reference_id": reference_id, "tag_id": tag_id}
+        for tag_id in dict.fromkeys(tag_ids)
+    ]
+    if assingments:
+        db.session.execute(
+            text("""
+            INSERT INTO reference_tags (reference_id, tag_id)
+            VALUES (:reference_id, :tag_id)
+            """),
+            assingments,
+        )
+    db.session.commit()

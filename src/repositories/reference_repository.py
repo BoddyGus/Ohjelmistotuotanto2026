@@ -34,7 +34,7 @@ def filter_references(references, author=None, year=None, publication=None):
 
 
 def add_reference(citation_key, reference_type, author, title, year, publication):
-    db.session.execute(
+    result = db.session.execute(
         text("""
             INSERT INTO bibliographic_references
                 (citation_key, type, author, title, year, publication)
@@ -51,6 +51,7 @@ def add_reference(citation_key, reference_type, author, title, year, publication
         },
     )
     db.session.commit()
+    return result.lastrowid
 
 def get_reference(reference_id):
     result = db.session.execute(

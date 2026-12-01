@@ -81,6 +81,28 @@
     >
   </div>
 
+  <div class="form-field">
+    <label for="tag_ids">Tags:</label>
+    <select id="tag_ids" name="tag_ids" multiple>
+      {% for tag in tags %}
+        <option value="{{ tag.id }}"
+          {% if tag.id in selected_tag_ids %}selected{% endif %}>
+          {{ tag.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="form-field">
+    <label for="new_tag">New tag:</label>
+    <input
+      type ="text"
+      id="new_tag"
+      name="new_tag"
+      value="{{ form_data.get('new_tag', '') }}"
+    >
+  </div>
+
   <button type="submit">{% if editing %}Save changes{% else %}Add reference{% endif %}</button>
   <a
     class="button-link"

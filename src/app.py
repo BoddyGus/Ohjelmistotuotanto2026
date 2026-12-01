@@ -24,6 +24,27 @@ from repositories.bibtex_formatter import (
     format_book_reference,
 )
 
+from repositories.tag_repository import (
+    create_tag,
+    get_tags,
+    get_tags_for_reference,
+    set_tags_for_reference,
+)
+
+def submitted_tag_ids():
+    try:
+        tag_ids = [
+            int(value) for value in request.form.getlist("tag_ids")
+        ]
+    except ValueError:
+        return None
+
+    existing_ids = {tag.id for tag in get_tags()}
+    if not set(tag_ids).issubset(existing_ids):
+        return None
+
+    return list(dict.fromkeys(tag_ids))
+
 @app.route("/")
 def index():
     filters = {
@@ -46,31 +67,71 @@ def index():
 @app.route("/new_reference", methods=["GET", "POST"])
 def new_reference():
     if request.method == "GET":
-        return render_template("add_reference.html", form_data={}, editing=False)
+        return render_template(
+            "add_reference.html", 
+            form_data={},
+            editing=False,
+            tags=get_tags(),
+            selected_tag_ids=[],
+        )
 
     form_data = request.form
+    selected_tag_ids = submitted_tag_ids()
+
+    if selected_tag_ids is None:
+        flash("Invalid tag selection")
+        return render_template(
+            "add_reference.html",
+            form_data=form_data,
+            editing=False,
+            tags=get_tags(),
+            selected_tag_ids=[],
+        ), 400
+
     try:
         reference_data = validate_reference(form_data)
     except ReferenceValidationError as error:
         flash(str(error))
-        return render_template("add_reference.html", form_data=form_data, editing=False), 400
+        return render_template(
+            "add_reference.html",
+            form_data=form_data,
+            editing=False,
+            tags=get_tags(),
+            selected_tag_ids=selected_tag_ids,
+        ), 400
 
     if get_reference_type(reference_data["reference_type"]) is None:
         flash("Unsupported reference type. Choose book, article, or inproceedings.")
-        return render_template("add_reference.html", form_data=form_data, editing=False), 400
+        return render_template(
+            "add_reference.html",
+            form_data=form_data,
+            editing=False,
+            tags=get_tags(),
+            selected_tag_ids=selected_tag_ids,
+            ), 400
 
     try:
-        add_reference(**reference_data)
+        new_tag_name = form_data.get("new_tag", "").strip()
+        if new_tag_name:
+            selected_tag_ids.append(create_tag(new_tag_name))
+
+        reference_id = add_reference(**reference_data)
+        set_tags_for_reference(reference_id, selected_tag_ids)
     except IntegrityError as error:
         db.session.rollback()
         if is_duplicate_citation_key(error):
             flash("The citation key is already in use.")
         else:
             flash(
-                "Could not add reference because one or more values are invalid. "
-                "Check the citation key and reference details."
-            )
-        return render_template("add_reference.html", form_data=form_data, editing=False), 400
+                "Could not add reference because one or more values are invalid."
+                "Check the citation key and reference details.")    
+        return render_template(
+            "add_reference.html",
+            form_data=form_data,
+            editing=False,
+            tags=get_tags(),
+            selected_tag_ids=selected_tag_ids,
+        ), 400
 
     flash("Reference added successfully.", "success")
     return redirect(url_for("index"))
@@ -117,14 +178,32 @@ def edit_reference(reference_id):
             "year": reference.year,
             "publication": reference.publication or "",
         }
+        selected_tag_ids = [
+            tag.id for tag in get_tags_for_reference(reference_id)
+        ]
         return render_template(
             "add_reference.html",
             form_data=form_data,
             editing=True,
             reference_id=reference_id,
+            tags=get_tags(),
+            selected_tag_ids=selected_tag_ids,
         )
 
     form_data = request.form
+    selected_tag_ids = submitted_tag_ids()
+
+    if selected_tag_ids is None:
+        flash("Invalid tag selection.")
+        return render_template(
+            "add_reference.html",
+            form_data=form_data,
+            editing=True,
+            reference_id=reference_id,
+            tags=get_tags(),
+            selected_tag_ids=[],
+        ), 400
+
     try:
         reference_data = validate_reference(form_data)
     except ReferenceValidationError as error:
@@ -134,6 +213,8 @@ def edit_reference(reference_id):
             form_data=form_data,
             editing=True,
             reference_id=reference_id,
+            tags=get_tags(),
+            selected_tag_ids=selected_tag_ids,
         ), 400
 
     if get_reference_type(reference_data["reference_type"]) is None:
@@ -143,24 +224,32 @@ def edit_reference(reference_id):
             form_data=form_data,
             editing=True,
             reference_id=reference_id,
+            tags=get_tags(),
+            selected_tag_ids=selected_tag_ids,
         ), 400
 
     try:
+        new_tag_name = form_data.get("new_tag", "").strip()
+        if new_tag_name:
+            selected_tag_ids.append(create_tag(new_tag_name))
+
         update_reference(reference_id, **reference_data)
+        set_tags_for_reference(reference_id, selected_tag_ids)
     except IntegrityError as error:
         db.session.rollback()
         if is_duplicate_citation_key(error):
             flash("The citation key is already in use.")
         else:
             flash(
-                "Could not update reference because one or more values are invalid. "
-                "Check the citation key and reference details."
-            )
+                "Could not update reference because one or more values are invalid."
+                "Check the citation key and reference details.")
         return render_template(
             "add_reference.html",
             form_data=form_data,
             editing=True,
             reference_id=reference_id,
+            tags=get_tags(),
+            selected_tag_ids=selected_tag_ids,
         ), 400
 
     flash("Reference updated successfully.", "success")
