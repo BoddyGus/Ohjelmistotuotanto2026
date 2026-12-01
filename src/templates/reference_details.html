@@ -31,6 +31,17 @@
 
   <dt>Publication:</dt>
   <dd>{{ reference.publication or "-" }}</dd>
+
+  <dt>Tags:</dt>
+  <dd>
+    {% if reference.tags %}
+      {% for tag in reference.tags %}
+        {{ tag.name }}{% if not loop.last %}, {% endif %}
+      {% endfor %}
+    {% else %}
+      -
+    {% endif %}
+  </dd>
 </dl>
 
 <a class="button-link" href="/">Back to reference list</a>

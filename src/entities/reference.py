@@ -10,3 +10,4 @@ class Reference:
         self.title = title
         self.year = year
         self.publication = publication
+        self.tags = []

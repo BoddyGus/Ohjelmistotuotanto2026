@@ -51,6 +51,7 @@ def index():
         "author": request.args.get("author", "").strip(),
         "year": request.args.get("year", "").strip(),
         "publication": request.args.get("publication", "").strip(),
+        "tag_id": request.args.get("tag_id", type=int),
     }
     all_references = get_references()
     references = filter_references(all_references, **filters)
@@ -61,6 +62,7 @@ def index():
         references=references,
         filters=filters,
         filters_active=filters_active,
+        tags=get_tags(),
     )
 
 
