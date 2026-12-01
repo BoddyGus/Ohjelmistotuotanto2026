@@ -13,6 +13,51 @@
   {% endif %}
 {% endwith %}
 
+{% if not editing %}
+
+<section class="metadata-lookup">
+
+    <h2>Retrieve reference from URL</h2>
+
+    <p>
+        Enter the URL of an academic publication
+        to retrieve its bibliographic information.
+    </p>
+
+    <div class="form-field">
+
+        <label for="publication_url">
+            Publication URL:
+        </label>
+
+        <input
+            type="url"
+            id="publication_url"
+            placeholder="https://..."
+            autocomplete="url"
+        >
+
+    </div>
+
+    <button
+        type="button"
+        id="fetch-metadata-button"
+        data-endpoint="{{ url_for('fetch_reference_metadata_route') }}"
+    >
+        Fetch metadata
+    </button>
+
+    <p
+        id="metadata-status"
+        class="metadata-status"
+        role="status"
+        aria-live="polite"
+    ></p>
+
+</section>
+
+{% endif %}
+
 <form
   action="{% if editing %}{{ url_for('edit_reference', reference_id=reference_id) }}{% else %}{{ url_for('new_reference') }}{% endif %}"
   method="post"
@@ -93,4 +138,12 @@
     >Delete</a>
   {% endif %}
 </form>
+
+{% if not editing %}
+<script
+    src="{{ url_for('static', filename='reference_url.js') }}"
+    defer
+></script>
+{% endif %}
+
 {% endblock %}
