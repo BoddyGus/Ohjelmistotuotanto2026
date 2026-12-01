@@ -6,7 +6,7 @@ def test_doi_lookup_prefills_editable_form_without_saving(monkeypatch):
     saved_references = []
     metadata = {
         "doi": "10.1234/example",
-        "citation_key": "",
+        "citation_key": "lovelace2020",
         "type": "article",
         "author": "Ada Lovelace",
         "title": "Original title",
@@ -22,8 +22,7 @@ def test_doi_lookup_prefills_editable_form_without_saving(monkeypatch):
 
     assert response.status_code == 200
     assert b"DOI metadata retrieved" in response.data
-    assert b'value=""' in response.data
-    assert b"doi_10_1234_example" not in response.data
+    assert b'value="lovelace2020"' in response.data
     assert b'value="Ada Lovelace"' in response.data
     assert b'value="Original title"' in response.data
     assert b'name="doi"' in response.data

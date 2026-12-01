@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from urllib.parse import quote, unquote
 
 import requests
@@ -66,6 +67,22 @@ def _authors(message):
     return " and ".join(authors)
 
 
+def _citation_key(message, year):
+    authors = message.get("author") or []
+    if not authors or not year:
+        return ""
+
+    first_author = authors[0]
+    surname = first_author.get("family", "").strip()
+    if not surname:
+        name = first_author.get("name", "").strip()
+        surname = name.rsplit(" ", 1)[-1] if name else ""
+
+    ascii_surname = unicodedata.normalize("NFKD", surname).encode("ascii", "ignore").decode()
+    surname_key = re.sub(r"[^a-zA-Z0-9]", "", ascii_surname).lower()
+    return f"{surname_key}{year}" if surname_key else ""
+
+
 def _reference_type(message):
     crossref_type = message.get("type", "")
     if crossref_type in {"journal-article", "posted-content"}:
@@ -85,14 +102,15 @@ def _to_reference_fields(message, doi):
     publication = _first_value(message.get("container-title", [])).strip()
     if not publication:
         publication = (message.get("publisher") or "").strip()
+    year = _publication_year(message)
 
     fields = {
         "doi": doi,
-        "citation_key": "",
+        "citation_key": _citation_key(message, year),
         "type": reference_type,
         "author": _authors(message),
         "title": title,
-        "year": _publication_year(message),
+        "year": year,
         "publication": publication,
     }
     if not fields["title"] and not fields["author"] and not fields["year"]:
