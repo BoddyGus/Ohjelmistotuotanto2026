@@ -14,24 +14,66 @@
 {% endwith %}
 
 {% if not editing %}
-  <section aria-labelledby="doi-lookup-heading">
-    <h2 id="doi-lookup-heading">Fill from DOI</h2>
-    <p>Look up bibliographic details by DOI, then review and edit them below.</p>
-    <form action="{{ url_for('lookup_doi_view') }}" method="post">
-      <div class="form-field">
-        <label for="doi">DOI:</label>
+<section aria-labelledby="doi-lookup-heading">
+  <h2 id="doi-lookup-heading">Fill from DOI</h2>
+  <p>Look up bibliographic details by DOI, then review and edit them below.</p>
+  <form action="{{ url_for('lookup_doi_view') }}" method="post">
+    <div class="form-field">
+      <label for="doi">DOI:</label>
+      <input
+        type="text"
+        id="doi"
+        name="doi"
+        value="{{ form_data.get('doi', '') }}"
+        placeholder="10.1038/nphys1170"
+        required
+      >
+    </div>
+    <button type="submit">Look up DOI</button>
+  </form>
+</section>
+
+<section class="metadata-lookup">
+
+    <h2>Retrieve reference from URL</h2>
+
+    <p>
+        Enter the URL of an academic publication
+        to retrieve its bibliographic information.
+    </p>
+
+    <div class="form-field">
+
+        <label for="publication_url">
+            Publication URL:
+        </label>
+
         <input
-          type="text"
-          id="doi"
-          name="doi"
-          value="{{ form_data.get('doi', '') }}"
-          placeholder="10.1038/nphys1170"
-          required
+            type="url"
+            id="publication_url"
+            placeholder="https://..."
+            autocomplete="url"
         >
-      </div>
-      <button type="submit">Look up DOI</button>
-    </form>
-  </section>
+
+    </div>
+
+    <button
+        type="button"
+        id="fetch-metadata-button"
+        data-endpoint="{{ url_for('fetch_reference_metadata_route') }}"
+    >
+        Fetch metadata
+    </button>
+
+    <p
+        id="metadata-status"
+        class="metadata-status"
+        role="status"
+        aria-live="polite"
+    ></p>
+
+</section>
+
 {% endif %}
 
 <form
@@ -114,4 +156,12 @@
     >Delete</a>
   {% endif %}
 </form>
+
+{% if not editing %}
+<script
+    src="{{ url_for('static', filename='reference_url.js') }}"
+    defer
+></script>
+{% endif %}
+
 {% endblock %}
