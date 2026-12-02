@@ -119,3 +119,43 @@ User can delete a reference after confirming
 Deleting unknown reference shows not found message
     Go To  ${HOME_URL}/references/999999/delete
     Get Text  body  *=  Reference not found
+
+User can search references and clear the search
+    Add Test Reference  search-title  Alpha Search Title
+    Add Test Reference  search-author  Different Title  Grace Hopper
+    Add Test Reference  search-publication  Another Title  Test Author  Journal of Testing
+    Go To  ${HOME_URL}/?search=ALPHA+SEARCH
+    Get Text  body  *=  search-title
+    Get Property  [name="search"]  value  ==  ALPHA SEARCH
+    Get Text  body  not contains  search-author
+    Go To  ${HOME_URL}/?search=SEARCH-TITLE
+    Get Text  body  *=  search-title
+    Get Text  body  not contains  search-author
+    Click  text=Clear search and filters
+    Get Text  body  *=  search-title
+    Get Text  body  *=  search-author
+    Get Text  body  *=  search-publication
+
+User can search references by author and publication
+    Add Test Reference  search-author  Author Search Title  Grace Hopper
+    Add Test Reference  search-publication  Publication Search Title  Test Author  Journal of Testing
+    Go To  ${HOME_URL}/?search=grace+hopper
+    Get Text  body  *=  search-author
+    Get Text  body  not contains  search-publication
+    Go To  ${HOME_URL}/?search=JOURNAL+OF+TESTING
+    Get Text  body  *=  search-publication
+    Get Text  body  not contains  search-author
+
+References are listed alphabetically by title regardless of capitalization
+    Add Test Reference  sort-zebra  zebra title
+    Add Test Reference  sort-alpha  Alpha title
+    Add Test Reference  sort-middle  middle title
+    Go To  ${HOME_URL}
+    Get Text  .reference-item >> nth=0  *=  Alpha title
+    Get Text  .reference-item >> nth=1  *=  middle title
+    Get Text  .reference-item >> nth=2  *=  zebra title
+
+No-match search shows an informative message
+    Add Test Reference  search-only  Existing Title
+    Go To  ${HOME_URL}/?search=not-found
+    Get Text  body  *=  No references match your search or filters.

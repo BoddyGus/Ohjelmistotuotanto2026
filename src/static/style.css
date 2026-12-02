@@ -161,6 +161,48 @@ button:hover,
   outline-offset: 1px;
 }
 
+.filter-form {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr)
+    minmax(0, 1.2fr)
+    minmax(90px, 0.65fr)
+    minmax(0, 1.2fr);
+  gap: 16px 12px;
+  margin-top: 20px;
+}
+
+.filter-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.filter-field input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #b7b7b7;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+}
+
+.filter-field input:focus {
+  border-color: var(--accent);
+  outline: 2px solid #e7e5f2;
+  outline-offset: 1px;
+}
+
+.filter-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .empty-message {
   margin-top: 24px;
   color: var(--muted);
@@ -185,6 +227,18 @@ button:hover,
 
   h1 {
     font-size: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .filter-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .filter-form {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -19,17 +19,30 @@
 <a class="button-link" href="/export/bibtex">Export references as BibTeX</a>
 
 <form class="filter-form" method="get" action="{{ url_for('index') }}">
-  <label for="filter-author">Author</label>
-  <input type="text" id="filter-author" name="author" value="{{ filters.author }}">
+  <div class="filter-field">
+    <label for="search-references">Search references</label>
+    <input type="search" id="search-references" name="search" value="{{ filters.search }}">
+  </div>
 
-  <label for="filter-year">Year</label>
-  <input type="number" id="filter-year" name="year" value="{{ filters.year }}">
+  <div class="filter-field">
+    <label for="filter-author">Author</label>
+    <input type="text" id="filter-author" name="author" value="{{ filters.author }}">
+  </div>
 
-  <label for="filter-publication">Publication</label>
-  <input type="text" id="filter-publication" name="publication" value="{{ filters.publication }}">
+  <div class="filter-field">
+    <label for="filter-year">Year</label>
+    <input type="number" id="filter-year" name="year" value="{{ filters.year }}">
+  </div>
 
-  <button type="submit">Filter</button>
-  <a class="button-link" href="{{ url_for('index') }}">Clear filters</a>
+  <div class="filter-field">
+    <label for="filter-publication">Publication</label>
+    <input type="text" id="filter-publication" name="publication" value="{{ filters.publication }}">
+  </div>
+
+  <div class="filter-actions">
+    <button type="submit">Search and filter</button>
+    <a class="button-link" href="{{ url_for('index') }}">Clear search and filters</a>
+  </div>
 </form>
 
 {% if references %}
@@ -51,7 +64,7 @@
   {% endfor %}
 </ul>
 {% elif filters_active %}
-<p class="empty-message">No references match the selected filters.</p>
+<p class="empty-message">No references match your search or filters.</p>
 {% else %}
 <p class="empty-message">No references have been added.</p>
 {% endif %}
