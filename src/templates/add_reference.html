@@ -82,16 +82,24 @@
   </div>
 
   <div class="form-field">
-    <label for="tag_ids">Tags:</label>
-    <select id="tag_ids" name="tag_ids" multiple>
+    <strong>Tags:</strong>
+    <div class="tag-options">
       {% for tag in tags %}
-        <option value="{{ tag.id }}"
-          {% if tag.id in selected_tag_ids %}selected{% endif %}>
-          {{ tag.name }}
-        </option>
+        <label class="tag-option">
+          <input
+            type="checkbox"
+            name="tag_ids"
+            value="{{ tag.id }}"
+            {% if tag.id in selected_tag_ids %}checked{% endif %}
+          >
+          <span>{{ tag.name }}</span>
+        </label>
+      {% else %}
+        <p>No tags have been created yet</p>
       {% endfor %}
-    </select>
+    </div>
   </div>
+
 
   <div class="form-field">
     <label for="new_tag">New tag:</label>

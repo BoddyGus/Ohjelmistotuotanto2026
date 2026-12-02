@@ -141,7 +141,7 @@ button:hover,
   font-weight: 700;
 }
 
-.form-field input,
+.form-field input:not([type="checkbox"]),
 .form-field select {
   width: 500px;
   max-width: 100%;
@@ -152,6 +152,14 @@ button:hover,
   background: #fff;
   color: var(--text);
   font: inherit;
+}
+
+.form-field .tag-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-weight: normal;
 }
 
 .form-field input:focus,
