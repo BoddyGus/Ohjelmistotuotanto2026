@@ -80,8 +80,10 @@
   action="{% if editing %}{{ url_for('edit_reference', reference_id=reference_id) }}{% else %}{{ url_for('new_reference') }}{% endif %}"
   method="post"
 >
+  <p>Fields marked with * are required.</p>
+
   <div class="form-field">
-    <label for="citation_key">Citation key:</label>
+    <label for="citation_key">Citation key: <span class="required-indicator" aria-hidden="true">*</span></label>
     <input
       type="text"
       id="citation_key"
@@ -92,7 +94,7 @@
   </div>
 
   <div class="form-field">
-    <label for="type">Type:</label>
+    <label for="type">Type: <span class="required-indicator" aria-hidden="true">*</span></label>
     <select id="type" name="type" required>
       <option value="" disabled {% if not form_data.get('type') %}selected{% endif %}>Select a reference type</option>
       <option value="book" {% if form_data.get('type') == 'book' %}selected{% endif %}>Book</option>
@@ -102,7 +104,7 @@
   </div>
 
   <div class="form-field">
-    <label for="author">Author:</label>
+    <label for="author">Author: <span class="required-indicator" aria-hidden="true">*</span></label>
     <input
       type="text"
       id="author"
@@ -113,7 +115,7 @@
   </div>
 
   <div class="form-field">
-    <label for="title">Title:</label>
+    <label for="title">Title: <span class="required-indicator" aria-hidden="true">*</span></label>
     <input
       type="text"
       id="title"
@@ -124,7 +126,7 @@
   </div>
 
   <div class="form-field">
-    <label for="year">Year:</label>
+    <label for="year">Year: <span class="required-indicator" aria-hidden="true">*</span></label>
     <input
       type="number"
       id="year"
@@ -135,7 +137,7 @@
   </div>
 
   <div class="form-field">
-    <label for="publication">Publication:</label>
+    <label for="publication">Publication: <span class="optional-indicator">(optional)</span></label>
     <input
       type="text"
       id="publication"
@@ -149,12 +151,6 @@
     class="button-link"
     href="{% if editing %}{{ url_for('reference_details', reference_id=reference_id) }}{% else %}{{ url_for('index') }}{% endif %}"
   >Cancel</a>
-  {% if editing %}
-    <a
-      class="button-link"
-      href="{{ url_for('delete_reference_view', reference_id=reference_id) }}"
-    >Delete</a>
-  {% endif %}
 </form>
 
 {% if not editing %}

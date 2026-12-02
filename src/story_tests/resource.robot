@@ -20,13 +20,14 @@ Open And Configure Browser
     New Page  about:blank
 
 Add Test Reference
-    [Arguments]  ${key}  ${title}
+    [Arguments]  ${key}  ${title}  ${author}=Test Author  ${publication}=
     Go To  ${HOME_URL}/new_reference
     Fill Text  [name="citation_key"]  ${key}
     Select Options By  [name="type"]  value  book
-    Fill Text  [name="author"]  Test Author
+    Fill Text  [name="author"]  ${author}
     Fill Text  [name="title"]  ${title}
     Fill Text  [name="year"]  2026
+    Fill Text  [name="publication"]  ${publication}
     Click  button >> text=Add reference
     Get Text  body  *=  Reference added successfully.
 
