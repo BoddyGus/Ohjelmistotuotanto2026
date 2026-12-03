@@ -133,6 +133,7 @@ def validate_publication_url(url):
 # Fetch publication webpage
 
 
+# pylint: disable=too-many-branches
 def fetch_publication_page(url):
     """Download a publication webpage and handle redirects safely."""
 
@@ -254,6 +255,7 @@ class PublicationHTMLParser(HTMLParser):
             self.metadata[name].append(content.strip())
 
 
+# pylint: disable=too-many-locals
 def parse_publication_metadata(html):
     """Extract bibliographic information from HTML metadata."""
 
@@ -308,7 +310,7 @@ def parse_publication_metadata(html):
         )
 
     # Suggest a citation key based on the first author's surname.
-    first_author = author.split(" and ")[0].strip()
+    first_author = author.split(" and ", maxsplit=1)[0].strip()
 
     if "," in first_author:
         surname = first_author.split(",")[0]

@@ -72,7 +72,7 @@ class TestReferenceRepository(unittest.TestCase):
             reference = get_reference(reference_id)
 
         self.assertIsNone(reference)
-    
+
     def test_deleting_one_reference_keeps_the_others(self):
         with app.app_context():
             add_reference("key1", "book", "Author1", "Title1", 2020, "Publisher1")

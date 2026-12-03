@@ -26,7 +26,11 @@ def test_doi_lookup_prefills_editable_form_without_saving(monkeypatch):
         "publication": "Journal",
     }
     monkeypatch.setattr(app_module, "lookup_doi", lambda doi: metadata)
-    monkeypatch.setattr(app_module, "add_reference", lambda **reference: saved_references.append(reference))
+    monkeypatch.setattr(
+        app_module,
+        "add_reference",
+        lambda **reference: saved_references.append(reference),
+    )
     app.config["TESTING"] = True
     client = app.test_client()
 
@@ -38,8 +42,11 @@ def test_doi_lookup_prefills_editable_form_without_saving(monkeypatch):
     assert b'value="Ada Lovelace"' in response.data
     assert b'value="Original title"' in response.data
     assert b'name="doi"' in response.data
-    assert b'<section class="metadata-lookup" aria-labelledby="doi-lookup-heading">' in response.data
-    assert saved_references == []
+    assert (
+        b'<section class="metadata-lookup" aria-labelledby="doi-lookup-heading">'
+        in response.data
+    )
+    assert not saved_references
 
     response = client.post(
         "/new_reference",

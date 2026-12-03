@@ -1,5 +1,6 @@
-from config import db
 from sqlalchemy import text
+
+from config import db
 from entities.reference import Reference
 from repositories.tag_repository import get_tags_for_reference
 

@@ -1,5 +1,6 @@
-from config import db
 from sqlalchemy import text
+
+from config import db
 from entities.tag import Tag
 
 def create_tag(name):

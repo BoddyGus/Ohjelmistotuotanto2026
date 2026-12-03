@@ -8,11 +8,15 @@ class ReferenceValidationError(Exception):
 def is_duplicate_citation_key(error):
     """Return whether a database integrity error is a citation-key conflict."""
     original_error = error.orig
-    if "UNIQUE constraint failed: bibliographic_references.citation_key" in str(original_error):
+    duplicate_key_message = (
+        "UNIQUE constraint failed: bibliographic_references.citation_key"
+    )
+    if duplicate_key_message in str(original_error):
         return True
 
     diagnostic = getattr(original_error, "diag", None)
-    return getattr(diagnostic, "constraint_name", None) == "bibliographic_references_citation_key_key"
+    constraint_name = getattr(diagnostic, "constraint_name", None)
+    return constraint_name == "bibliographic_references_citation_key_key"
 
 
 REQUIRED_REFERENCE_FIELDS = {

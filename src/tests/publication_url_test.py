@@ -8,7 +8,6 @@ from services.publication_url import (
     retrieve_publication_metadata,
     UnsupportedPublicationUrl,
     PublicationMetadataNotFound,
-    PublicationFetchError,
 )
 
 

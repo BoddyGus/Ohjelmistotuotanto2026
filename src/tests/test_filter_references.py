@@ -65,4 +65,4 @@ def test_results_are_sorted_alphabetically_by_title_without_case_sensitivity():
 
 def test_no_matches_returns_empty_list():
     refs = make_refs()
-    assert filter_references(refs, author="nobody") == []
+    assert not filter_references(refs, author="nobody")

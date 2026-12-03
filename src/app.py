@@ -1,22 +1,27 @@
 
 from flask import render_template, jsonify, request, flash, redirect, url_for, Response, abort
 from sqlalchemy.exc import IntegrityError
-from db_helper import reset_db
-from repositories.reference_repository import (
-    get_references,
-    filter_references,
-    add_reference,
-    get_reference,
-    delete_reference,
-    update_reference,
-)
 
+from db_helper import reset_db
+from repositories import reference_repository
+from repositories.bibtex_formatter import (
+    format_article_reference,
+    format_book_reference,
+    format_inproceeding_reference,
+)
+from repositories.tag_repository import (
+    create_tag,
+    get_tags,
+    get_tags_for_reference,
+    set_tags_for_reference,
+)
 from reference_validation import (
     ReferenceValidationError,
     is_duplicate_citation_key,
     validate_reference,
 )
 from reference_types import get_reference_type
+from services.doi_lookup import DoiLookupError, lookup_doi
 from services.publication_url import (
     retrieve_publication_metadata,
     UnsupportedPublicationUrl,
@@ -25,19 +30,13 @@ from services.publication_url import (
 )
 
 from config import app, db, test_env
-from services.doi_lookup import DoiLookupError, lookup_doi
-from repositories.bibtex_formatter import (
-    format_inproceeding_reference,
-    format_article_reference,
-    format_book_reference,
-)
 
-from repositories.tag_repository import (
-    create_tag,
-    get_tags,
-    get_tags_for_reference,
-    set_tags_for_reference,
-)
+get_references = reference_repository.get_references
+filter_references = reference_repository.filter_references
+add_reference = reference_repository.add_reference
+get_reference = reference_repository.get_reference
+delete_reference = reference_repository.delete_reference
+update_reference = reference_repository.update_reference
 
 def submitted_tag_ids():
     try:
@@ -148,7 +147,7 @@ def fetch_reference_metadata_route():
 def new_reference():
     if request.method == "GET":
         return render_template(
-            "add_reference.html", 
+            "add_reference.html",
             form_data={},
             editing=False,
             tags=get_tags(),
@@ -205,7 +204,7 @@ def new_reference():
         else:
             flash(
                 "Could not add reference because one or more values are invalid."
-                "Check the citation key and reference details.")    
+                "Check the citation key and reference details.")
         return render_template(
             "add_reference.html",
             form_data=form_data,
@@ -261,6 +260,7 @@ def delete_reference_view(reference_id):
 
 
 @app.route("/references/<int:reference_id>/edit", methods=["GET", "POST"])
+# pylint: disable=too-many-return-statements
 def edit_reference(reference_id):
     reference = get_reference(reference_id)
 
