@@ -31,10 +31,17 @@ def reference_form(citation_key, tag_ids=None, new_tag=""):
         data["tag_ids"] = [str(tag_id) for tag_id in tag_ids]
     return data
 
-def test_new_reference_form_creates_and_assigns_tag(client):
+def test_new_reference_form_creates_and_assigns_multiple_new_tags(client):
+    with app.app_context():
+        existing_tag_id = create_tag("Existing")
+
     response = client.post(
         "/new_reference",
-        data=reference_form("tagged-book", new_tag="literature"),
+        data=reference_form(
+            "tagged-book",
+            tag_ids=[existing_tag_id],
+            new_tag=" literature, , Theory, literature, EXISTING ",
+        ),
     )
 
     assert response.status_code == 302
@@ -42,8 +49,39 @@ def test_new_reference_form_creates_and_assigns_tag(client):
     with app.app_context():
         references = get_references()
         assert len(references) == 1
-        assert [tag.name for tag in references[0].tags] == ["literature"]
-        assert [tag.name for tag in get_tags()] == ["literature"]
+        assert {tag.name for tag in references[0].tags} == {
+            "Existing",
+            "literature",
+            "Theory",
+        }
+        assert {tag.name for tag in get_tags()} == {
+            "Existing",
+            "literature",
+            "Theory",
+        }
+
+
+def test_edit_reference_form_creates_and_assigns_multiple_new_tags(client):
+    response = client.post(
+        "/new_reference",
+        data=reference_form("tagged-book"),
+    )
+    assert response.status_code == 302
+
+    with app.app_context():
+        reference_id = get_references()[0].id
+
+    response = client.post(
+        f"/references/{reference_id}/edit",
+        data=reference_form("tagged-book", new_tag="reading, research"),
+    )
+    assert response.status_code == 302
+
+    with app.app_context():
+        assert {tag.name for tag in get_tags_for_reference(reference_id)} == {
+            "reading",
+            "research",
+        }
 
 def test_editing_reference_can_remove_one_tag(client):
     with app.app_context():

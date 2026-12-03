@@ -159,3 +159,16 @@ No-match search shows an informative message
     Add Test Reference  search-only  Existing Title
     Go To  ${HOME_URL}/?search=not-found
     Get Text  body  *=  No references match your search or filters.
+
+User can add multiple new tags to a reference
+    Go To  ${HOME_URL}/new_reference
+    Fill Text  [name="citation_key"]  multiple-tags
+    Select Options By  [name="type"]  value  book
+    Fill Text  [name="author"]  Test Author
+    Fill Text  [name="title"]  Tagged Reference
+    Fill Text  [name="year"]  2026
+    Fill Text  [name="new_tag"]  Literature, Research
+    Click  button >> text=Add reference
+    Get Text  body  *=  Reference added successfully.
+    Click  text=multiple-tags
+    Get Text  body  *=  Literature, Research

@@ -53,6 +53,26 @@ def submitted_tag_ids():
 
     return list(dict.fromkeys(tag_ids))
 
+def add_new_tags(tag_names, selected_tag_ids):
+    tags_by_name = {
+        tag.name.casefold(): tag.id
+        for tag in get_tags()
+    }
+
+    for name in tag_names.split(","):
+        name = name.strip()
+        if not name:
+            continue
+
+        normalized_name = name.casefold()
+        tag_id = tags_by_name.get(normalized_name)
+        if tag_id is None:
+            tag_id = create_tag(name)
+            tags_by_name[normalized_name] = tag_id
+        selected_tag_ids.append(tag_id)
+
+    return list(dict.fromkeys(selected_tag_ids))
+
 @app.route("/")
 def index():
     filters = {
@@ -171,9 +191,10 @@ def new_reference():
             ), 400
 
     try:
-        new_tag_name = form_data.get("new_tag", "").strip()
-        if new_tag_name:
-            selected_tag_ids.append(create_tag(new_tag_name))
+        selected_tag_ids = add_new_tags(
+            form_data.get("new_tag", ""),
+            selected_tag_ids,
+        )
 
         reference_id = add_reference(**reference_data)
         set_tags_for_reference(reference_id, selected_tag_ids)
@@ -306,9 +327,10 @@ def edit_reference(reference_id):
         ), 400
 
     try:
-        new_tag_name = form_data.get("new_tag", "").strip()
-        if new_tag_name:
-            selected_tag_ids.append(create_tag(new_tag_name))
+        selected_tag_ids = add_new_tags(
+            form_data.get("new_tag", ""),
+            selected_tag_ids,
+        )
 
         update_reference(reference_id, **reference_data)
         set_tags_for_reference(reference_id, selected_tag_ids)

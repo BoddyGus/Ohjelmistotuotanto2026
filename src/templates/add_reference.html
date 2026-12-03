@@ -14,7 +14,7 @@
 {% endwith %}
 
 {% if not editing %}
-<section aria-labelledby="doi-lookup-heading">
+<section class="metadata-lookup" aria-labelledby="doi-lookup-heading">
   <h2 id="doi-lookup-heading">Fill from DOI</h2>
   <p>Look up bibliographic details by DOI, then review and edit them below.</p>
   <form action="{{ url_for('lookup_doi_view') }}" method="post">
@@ -167,13 +167,14 @@
 
 
   <div class="form-field">
-    <label for="new_tag">New tag:</label>
+    <label for="new_tag">New tags (comma-separated):</label>
     <input
-      type ="text"
+      type="text"
       id="new_tag"
       name="new_tag"
       value="{{ form_data.get('new_tag', '') }}"
     >
+    <small>Enter one or more tags, separated by commas.</small>
   </div>
 
   <button type="submit">{% if editing %}Save changes{% else %}Add reference{% endif %}</button>
