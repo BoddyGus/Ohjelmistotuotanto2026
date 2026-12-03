@@ -141,7 +141,7 @@ button:hover,
   font-weight: 700;
 }
 
-.form-field input,
+.form-field input:not([type="checkbox"]),
 .form-field select {
   width: 500px;
   max-width: 100%;
@@ -154,11 +154,61 @@ button:hover,
   font: inherit;
 }
 
+.form-field .tag-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-weight: normal;
+}
+
 .form-field input:focus,
 .form-field select:focus {
   border-color: var(--accent);
   outline: 2px solid #e7e5f2;
   outline-offset: 1px;
+}
+
+.filter-form {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.3fr)
+    minmax(0, 1.2fr)
+    minmax(90px, 0.65fr)
+    minmax(0, 1.2fr);
+  gap: 16px 12px;
+  margin-top: 20px;
+}
+
+.filter-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.filter-field input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #b7b7b7;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+}
+
+.filter-field input:focus {
+  border-color: var(--accent);
+  outline: 2px solid #e7e5f2;
+  outline-offset: 1px;
+}
+
+.filter-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .empty-message {
@@ -186,4 +236,63 @@ button:hover,
   h1 {
     font-size: 36px;
   }
+}
+
+@media (max-width: 600px) {
+  .filter-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .filter-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.metadata-lookup {
+    margin-bottom: 32px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.metadata-lookup h2 {
+    margin-bottom: 12px;
+    font-size: 26px;
+}
+
+.metadata-lookup p {
+    color: var(--muted);
+}
+
+.metadata-lookup .form-field {
+    margin-bottom: 12px;
+}
+
+.metadata-lookup button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.metadata-status {
+    min-height: 24px;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.metadata-status--success {
+    color: #27713b;
+}
+
+.metadata-status--error {
+    color: #8a2d2d;
+}
+
+.metadata-status--loading {
+    color: var(--muted);
+}
+
+.metadata-status--warning {
+    color: #966300;
 }

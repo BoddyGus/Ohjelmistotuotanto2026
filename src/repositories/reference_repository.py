@@ -2,6 +2,7 @@ from sqlalchemy import text
 
 from config import db
 from entities.reference import Reference
+from repositories.tag_repository import get_tags_for_reference
 
 
 def get_references():
@@ -10,17 +11,24 @@ def get_references():
         FROM bibliographic_references
     """))
 
-    return [
+    references = [
         Reference(row[0], row[1], row[2], row[3], row[4], row[5], row[6])
         for row in result.fetchall()
     ]
+    for reference in references:
+        reference.tags = get_tags_for_reference(reference.id)
+
+    return references
 
 
-def filter_references(references, author=None, year=None, publication=None):
-    """Return references that match all given filters. Empty filters are ignored."""
+def filter_references(
+    references, author=None, year=None, publication=None, search=None, tag_id=None
+):
+    """Return references matching all filters and sort them by title."""
     author = (author or "").strip().lower()
     publication = (publication or "").strip().lower()
     year = str(year).strip() if year else ""
+    search = (search or "").strip().casefold()
 
     result = []
     for ref in references:
@@ -30,12 +38,27 @@ def filter_references(references, author=None, year=None, publication=None):
             continue
         if publication and publication not in (ref.publication or "").lower():
             continue
+        if tag_id is not None and not any(tag.id == tag_id for tag in ref.tags):
+            continue
+        searchable_fields = (
+            ref.citation_key,
+            ref.title,
+            ref.author,
+            ref.publication or "",
+        )
+        if search and not any(
+            search in (field or "").casefold() for field in searchable_fields
+        ):
+            continue
         result.append(ref)
-    return result
+    return sorted(
+        result,
+        key=lambda ref: (ref.title.casefold(), ref.citation_key.casefold()),
+    )
 
 
 def add_reference(citation_key, reference_type, author, title, year, publication):
-    db.session.execute(
+    result = db.session.execute(
         text("""
             INSERT INTO bibliographic_references
                 (citation_key, type, author, title, year, publication)
@@ -52,6 +75,7 @@ def add_reference(citation_key, reference_type, author, title, year, publication
         },
     )
     db.session.commit()
+    return result.lastrowid
 
 def get_reference(reference_id):
     result = db.session.execute(
@@ -67,9 +91,21 @@ def get_reference(reference_id):
     if row is None:
         return None
 
-    return Reference(row[0], row[1], row[2], row[3], row[4], row[5], row[6])
+    reference = Reference(row[0], row[1], row[2], row[3], row[4], row[5], row[6])
+    reference.tags = get_tags_for_reference(reference_id)
+    return reference
 
 def delete_reference(reference_id):
+    params = {"id": reference_id}
+
+    db.session.execute(
+        text("""
+            DELETE FROM reference_tags
+            WHERE reference_id = :id
+        """),
+        params,
+    )
+
     result = db.session.execute(
         text("""
             DELETE FROM bibliographic_references
