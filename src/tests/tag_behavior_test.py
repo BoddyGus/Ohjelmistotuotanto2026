@@ -1,7 +1,9 @@
 import pytest
+from sqlalchemy import text
 
 from app import app
-from db_helper import setup_db
+from config import db
+from db_helper import ensure_schema, setup_db
 from repositories.reference_repository import add_reference, get_references
 from repositories.tag_repository import (
     create_tag,
@@ -16,6 +18,26 @@ def client():
     with app.app_context():
         setup_db()
     return app.test_client()
+
+
+def test_ensure_schema_adds_tag_tables_without_dropping_existing_references():
+    with app.app_context():
+        setup_db()
+        reference_id = add_reference(
+            "existing-reference", "book", "Author", "Existing title", 2024, None
+        )
+        db.session.execute(text("DROP TABLE reference_tags"))
+        db.session.execute(text("DROP TABLE tags"))
+        db.session.commit()
+
+        ensure_schema()
+        ensure_schema()
+
+        reference = get_references()[0]
+        assert reference.id == reference_id
+        assert reference.title == "Existing title"
+        assert get_tags() == []
+
 
 def reference_form(citation_key, tag_ids=None, new_tag=""):
     data = {

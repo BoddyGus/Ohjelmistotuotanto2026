@@ -70,29 +70,19 @@ Automaattinen päivitys koskee ainoastaan sovelluksen koodia, eli Docker-kuvaa. 
 
 Muutokset näihin tiedostoihin eivät siis päivity klusterille pelkällä GitHubiin pushaamisella.
 
-Myöskään **klusterin tietokanta ei päivity automaattisesti**, ks. [Tietokanta klusterilla](#tietokanta-klusterilla).
+Klusterin tietokanta päivittyy sovelluksen käynnistyessä luomalla puuttuvat taulut.
+Tämä ei poista tai muuta olemassa olevaa dataa.
 
 ### Tietokanta klusterilla
 
-Sovelluksen SQLite-tietokanta sijaitsee klusterilla omalla pysyvällä levyllään ([volumeclaim.yaml](manifests/volumeclaim.yaml)). Tietokanta säilyy, kun sovellus päivittyy tai käynnistyy uudelleen, mutta automaattinen päivitys ei koske sitä: vaikka tiedostoa [src/schema.sql](src/schema.sql) muutettaisiin, klusterin tietokannan taulut pysyvät ennallaan.
+Sovelluksen SQLite-tietokanta sijaitsee klusterilla omalla pysyvällä levyllään ([volumeclaim.yaml](manifests/volumeclaim.yaml)). Tietokanta säilyy, kun sovellus päivittyy tai käynnistyy uudelleen. Sovellus luo käynnistyessään puuttuvat taulut `src/schema.sql`-tiedoston perusteella eikä poista olemassa olevia tauluja tai niiden tietoja.
 
-Tietokanta on siis alustettava klusterilla itse
+Jos tietokannan rakenne muuttuu tavalla, joka vaatii olemassa olevien taulujen muuttamista, tarvitaan erillinen migraatio. Älä käytä alla olevaa nollauskomentoa tuotantodataan.
 
-- ensimmäisen deployauksen jälkeen
-- aina kun tietokannan rakennetta (eli tiedostoa `src/schema.sql`) on muutettu ja muutoksen sisältävä versio on päivittynyt klusterille
-
-Alustus tehdään komennolla:
-
-```sh
-oc exec deploy/dep -- python src/db_helper.py
-```
-
-Komento suorittaa sovelluksen kontissa saman alustuksen, jonka teet paikallisesti komennolla `uv run python src/db_helper.py`. Se pudottaa olemassa olevat taulut ja luo ne uudelleen, eli **kaikki klusterin tietokannassa oleva data häviää**.
-
-Suorita komento vasta, kun uusi versio on käynnissä. Tämän voi varmistaa komennolla:
+Uuden version käynnistymisen voi tarkistaa komennolla:
 
 ```sh
 oc rollout status deploy/dep
 ```
 
-Jos sovellus alkaa tietokantamuutoksen jälkeen antaa klusterilla virheitä, syy on todennäköisesti se, että tietokantaa ei ole alustettu uudelleen.
+Komento `oc exec deploy/dep -- python src/db_helper.py` pudottaa kaikki olemassa olevat taulut ja luo ne uudelleen. Käytä sitä vain kehitys- tai testitietokannan nollaamiseen; se poistaa tietokannan kaikki tiedot.
