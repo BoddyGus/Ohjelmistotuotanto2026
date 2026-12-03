@@ -36,9 +36,31 @@ def test_filter_by_publication():
     assert filter_references(refs, publication="nat") == [refs[0]]
 
 
+def test_search_matches_citation_key_title_author_and_publication_case_insensitively():
+    refs = make_refs()
+    assert filter_references(refs, search="SMITH2020") == [refs[0]]
+    assert filter_references(refs, search="i") == refs
+    assert filter_references(refs, search="MIKKO JÄRVINEN") == [refs[2]]
+    assert filter_references(refs, search="SCIENCE") == [refs[1]]
+
+
 def test_multiple_filters_must_all_match():
     refs = make_refs()
     assert filter_references(refs, author="smith", year=2021) == [refs[1]]
+
+
+def test_search_combines_with_existing_filters():
+    refs = make_refs()
+    assert filter_references(refs, search="smith", year=2021) == [refs[1]]
+
+
+def test_results_are_sorted_alphabetically_by_title_without_case_sensitivity():
+    refs = [
+        Reference(1, "z", "article", "Author", "zebra", 2020, None),
+        Reference(2, "a", "article", "Author", "Alpha", 2020, None),
+        Reference(3, "m", "article", "Author", "bravo", 2020, None),
+    ]
+    assert filter_references(refs) == [refs[1], refs[2], refs[0]]
 
 
 def test_no_matches_returns_empty_list():

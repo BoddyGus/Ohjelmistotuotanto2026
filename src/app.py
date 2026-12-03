@@ -17,7 +17,15 @@ from reference_validation import (
     validate_reference,
 )
 from reference_types import get_reference_type
+from services.publication_url import (
+    retrieve_publication_metadata,
+    UnsupportedPublicationUrl,
+    PublicationMetadataNotFound,
+    PublicationFetchError,
+)
+
 from config import app, db, test_env
+from services.doi_lookup import DoiLookupError, lookup_doi
 from repositories.bibtex_formatter import (
     format_inproceeding_reference,
     format_article_reference,
@@ -52,6 +60,7 @@ def index():
         "year": request.args.get("year", "").strip(),
         "publication": request.args.get("publication", "").strip(),
         "tag_id": request.args.get("tag_id", type=int),
+        "search": request.args.get("search", "").strip(),
     }
     all_references = get_references()
     references = filter_references(all_references, **filters)
@@ -65,6 +74,55 @@ def index():
         tags=get_tags(),
     )
 
+@app.route("/fetch_reference_metadata", methods=["POST"])
+def fetch_reference_metadata_route():
+    """
+    Retrieve bibliographic information from a publication URL.
+
+    This route does not save a reference.
+    """
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "message": "A valid JSON request is required.",
+        }), 400
+
+    publication_url = data.get("url", "")
+
+    if not isinstance(publication_url, str) or not publication_url.strip():
+        return jsonify({
+            "success": False,
+            "message": "Please enter a publication URL.",
+        }), 400
+
+    try:
+        metadata = retrieve_publication_metadata(publication_url)
+
+        return jsonify({
+            "success": True,
+            "metadata": metadata,
+        }), 200
+
+    except UnsupportedPublicationUrl as error:
+        return jsonify({
+            "success": False,
+            "message": str(error),
+        }), 400
+
+    except PublicationMetadataNotFound as error:
+        return jsonify({
+            "success": False,
+            "message": str(error),
+        }), 422
+
+    except PublicationFetchError as error:
+        return jsonify({
+            "success": False,
+            "message": str(error),
+        }), 502
 
 @app.route("/new_reference", methods=["GET", "POST"])
 def new_reference():
@@ -137,6 +195,23 @@ def new_reference():
 
     flash("Reference added successfully.", "success")
     return redirect(url_for("index"))
+
+
+@app.route("/lookup_doi", methods=["POST"])
+def lookup_doi_view():
+    doi = request.form.get("doi", "").strip()
+    try:
+        form_data = lookup_doi(doi)
+    except DoiLookupError as error:
+        flash(str(error))
+        return render_template(
+            "add_reference.html",
+            form_data={"doi": doi},
+            editing=False,
+        ), 400
+
+    flash("DOI metadata retrieved. Review the fields before adding the reference.", "success")
+    return render_template("add_reference.html", form_data=form_data, editing=False)
 
 
 @app.route("/references/<int:reference_id>")

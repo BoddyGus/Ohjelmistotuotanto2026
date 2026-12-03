@@ -5,20 +5,85 @@
 {% block body %}
 <h1>{% if editing %}Edit reference{% else %}Add a new reference{% endif %}</h1>
 
-{% with messages = get_flashed_messages() %}
+{% with messages = get_flashed_messages(with_categories=true) %}
   {% if messages %}
-    {% for message in messages %}
-      <div class="flash-error" role="alert">{{ message }}</div>
+    {% for category, message in messages %}
+      <div class="flash-{{ category if category == 'success' else 'error' }}" role="alert">{{ message }}</div>
     {% endfor %}
   {% endif %}
 {% endwith %}
+
+{% if not editing %}
+<section aria-labelledby="doi-lookup-heading">
+  <h2 id="doi-lookup-heading">Fill from DOI</h2>
+  <p>Look up bibliographic details by DOI, then review and edit them below.</p>
+  <form action="{{ url_for('lookup_doi_view') }}" method="post">
+    <div class="form-field">
+      <label for="doi">DOI:</label>
+      <input
+        type="text"
+        id="doi"
+        name="doi"
+        value="{{ form_data.get('doi', '') }}"
+        placeholder="10.1038/nphys1170"
+        required
+      >
+    </div>
+    <button type="submit">Look up DOI</button>
+  </form>
+</section>
+
+<section class="metadata-lookup">
+
+    <h2>Retrieve reference from URL</h2>
+
+    <p>
+        Enter the URL of an academic publication
+        to retrieve its bibliographic information.
+    </p>
+
+    <div class="form-field">
+
+        <label for="publication_url">
+            Publication URL:
+        </label>
+
+        <input
+            type="url"
+            id="publication_url"
+            placeholder="https://..."
+            autocomplete="url"
+        >
+
+    </div>
+
+    <button
+        type="button"
+        id="fetch-metadata-button"
+        data-endpoint="{{ url_for('fetch_reference_metadata_route') }}"
+    >
+        Fetch metadata
+    </button>
+
+    <p
+        id="metadata-status"
+        class="metadata-status"
+        role="status"
+        aria-live="polite"
+    ></p>
+
+</section>
+
+{% endif %}
 
 <form
   action="{% if editing %}{{ url_for('edit_reference', reference_id=reference_id) }}{% else %}{{ url_for('new_reference') }}{% endif %}"
   method="post"
 >
+  <p>Fields marked with * are required.</p>
+
   <div class="form-field">
-    <label for="citation_key">Citation key:</label>
+    <label for="citation_key">Citation key: <span class="required-indicator" aria-hidden="true">*</span></label>
     <input
       type="text"
       id="citation_key"
@@ -29,7 +94,7 @@
   </div>
 
   <div class="form-field">
-    <label for="type">Type:</label>
+    <label for="type">Type: <span class="required-indicator" aria-hidden="true">*</span></label>
     <select id="type" name="type" required>
       <option value="" disabled {% if not form_data.get('type') %}selected{% endif %}>Select a reference type</option>
       <option value="book" {% if form_data.get('type') == 'book' %}selected{% endif %}>Book</option>
@@ -39,7 +104,7 @@
   </div>
 
   <div class="form-field">
-    <label for="author">Author:</label>
+    <label for="author">Author: <span class="required-indicator" aria-hidden="true">*</span></label>
     <input
       type="text"
       id="author"
@@ -50,7 +115,7 @@
   </div>
 
   <div class="form-field">
-    <label for="title">Title:</label>
+    <label for="title">Title: <span class="required-indicator" aria-hidden="true">*</span></label>
     <input
       type="text"
       id="title"
@@ -61,7 +126,7 @@
   </div>
 
   <div class="form-field">
-    <label for="year">Year:</label>
+    <label for="year">Year: <span class="required-indicator" aria-hidden="true">*</span></label>
     <input
       type="number"
       id="year"
@@ -72,7 +137,7 @@
   </div>
 
   <div class="form-field">
-    <label for="publication">Publication:</label>
+    <label for="publication">Publication: <span class="optional-indicator">(optional)</span></label>
     <input
       type="text"
       id="publication"
@@ -116,11 +181,13 @@
     class="button-link"
     href="{% if editing %}{{ url_for('reference_details', reference_id=reference_id) }}{% else %}{{ url_for('index') }}{% endif %}"
   >Cancel</a>
-  {% if editing %}
-    <a
-      class="button-link"
-      href="{{ url_for('delete_reference_view', reference_id=reference_id) }}"
-    >Delete</a>
-  {% endif %}
 </form>
+
+{% if not editing %}
+<script
+    src="{{ url_for('static', filename='reference_url.js') }}"
+    defer
+></script>
+{% endif %}
+
 {% endblock %}

@@ -20,11 +20,14 @@ def get_references():
     return references
 
 
-def filter_references(references, author=None, year=None, publication=None, tag_id=None):
-    """Return references that match all given filters. Empty filters are ignored."""
+def filter_references(
+    references, author=None, year=None, publication=None, search=None, tag_id=None
+):
+    """Return references matching all filters and sort them by title."""
     author = (author or "").strip().lower()
     publication = (publication or "").strip().lower()
     year = str(year).strip() if year else ""
+    search = (search or "").strip().casefold()
 
     result = []
     for ref in references:
@@ -36,8 +39,21 @@ def filter_references(references, author=None, year=None, publication=None, tag_
             continue
         if tag_id is not None and not any(tag.id == tag_id for tag in ref.tags):
             continue
+        searchable_fields = (
+            ref.citation_key,
+            ref.title,
+            ref.author,
+            ref.publication or "",
+        )
+        if search and not any(
+            search in (field or "").casefold() for field in searchable_fields
+        ):
+            continue
         result.append(ref)
-    return result
+    return sorted(
+        result,
+        key=lambda ref: (ref.title.casefold(), ref.citation_key.casefold()),
+    )
 
 
 def add_reference(citation_key, reference_type, author, title, year, publication):
