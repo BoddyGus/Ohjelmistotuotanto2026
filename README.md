@@ -15,6 +15,10 @@ See our [group rules](grouprules.md)
 
 [Sprint 2 backlog](https://github.com/users/BoddyGus/projects/4/views/4)   
 
+## Sprint 3 backlog
+
+[Sprint 3 backlog](https://github.com/users/BoddyGus/projects/4/views/5)
+
 ## DoD
 
 A task is complete when:
@@ -42,8 +46,8 @@ Then run:
 ```bash
 cd Ohjelmistotuotanto2026
 uv sync
-uv run python src/db_helper.py
 uv run python src/index.py
 ```
 
+The app creates any missing schema tables at startup without deleting existing data.
 Finally open: http://localhost:5001

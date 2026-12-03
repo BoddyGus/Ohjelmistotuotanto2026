@@ -48,6 +48,26 @@ def setup_db():
     db.session.commit()
 
 
+def ensure_schema():
+    """Create missing tables without dropping or modifying existing data."""
+    schema_path = os.path.join(os.path.dirname(__file__), "schema.sql")
+    with open(schema_path, "r", encoding="utf-8") as schema_file:
+        schema_sql = schema_file.read().strip()
+
+    for statement in schema_sql.split(";"):
+        statement = statement.strip()
+        if statement.startswith("CREATE TABLE "):
+            statement = statement.replace(
+                "CREATE TABLE ",
+                "CREATE TABLE IF NOT EXISTS ",
+                1,
+            )
+        if statement:
+            db.session.execute(text(statement))
+
+    db.session.commit()
+
+
 if __name__ == "__main__":
     with app.app_context():
         setup_db()
