@@ -43,4 +43,4 @@ def test_multiple_filters_must_all_match():
 
 def test_no_matches_returns_empty_list():
     refs = make_refs()
-    assert filter_references(refs, author="nobody") == []
+    assert not filter_references(refs, author="nobody")

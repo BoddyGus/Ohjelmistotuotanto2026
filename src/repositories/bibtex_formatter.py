@@ -4,7 +4,7 @@ def format_reference(entry_type, reference, publication_field):
         ("title", reference.title),
         ("year", reference.year),
     ]
-    
+
     publication = (reference.publication or "").strip()
     if publication:
         fields.append((publication_field, publication))

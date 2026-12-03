@@ -1,16 +1,14 @@
 
 from flask import render_template, jsonify, request, flash, redirect, url_for, Response, abort
 from sqlalchemy.exc import IntegrityError
-from db_helper import reset_db
-from repositories.reference_repository import (
-    get_references,
-    filter_references,
-    add_reference,
-    get_reference,
-    delete_reference,
-    update_reference,
-)
 
+from db_helper import reset_db
+from repositories import reference_repository
+from repositories.bibtex_formatter import (
+    format_article_reference,
+    format_book_reference,
+    format_inproceeding_reference,
+)
 from reference_validation import (
     ReferenceValidationError,
     is_duplicate_citation_key,
@@ -18,11 +16,13 @@ from reference_validation import (
 )
 from reference_types import get_reference_type
 from config import app, db, test_env
-from repositories.bibtex_formatter import (
-    format_inproceeding_reference,
-    format_article_reference,
-    format_book_reference,
-)
+
+get_references = reference_repository.get_references
+filter_references = reference_repository.filter_references
+add_reference = reference_repository.add_reference
+get_reference = reference_repository.get_reference
+delete_reference = reference_repository.delete_reference
+update_reference = reference_repository.update_reference
 
 @app.route("/")
 def index():

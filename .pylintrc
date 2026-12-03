@@ -6,7 +6,9 @@ jobs=0
 disable=missing-module-docstring,
         missing-function-docstring,
         missing-class-docstring,
-        missing-final-newline
+        missing-final-newline,
+        redefined-outer-name,
+        too-few-public-methods
 
 [FORMAT]
 max-line-length=100
@@ -16,3 +18,4 @@ max-args=10
 max-locals=15
 max-branches=12
 max-statements=50
+max-positional-arguments=10
