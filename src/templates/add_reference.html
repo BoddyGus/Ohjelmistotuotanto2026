@@ -14,7 +14,7 @@
 {% endwith %}
 
 {% if not editing %}
-<section aria-labelledby="doi-lookup-heading">
+<section class="metadata-lookup" aria-labelledby="doi-lookup-heading">
   <h2 id="doi-lookup-heading">Fill from DOI</h2>
   <p>Look up bibliographic details by DOI, then review and edit them below.</p>
   <form action="{{ url_for('lookup_doi_view') }}" method="post">
@@ -144,6 +144,37 @@
       name="publication"
       value="{{ form_data.get('publication', '') }}"
     >
+  </div>
+
+  <div class="form-field">
+    <strong>Tags:</strong>
+    <div class="tag-options">
+      {% for tag in tags %}
+        <label class="tag-option">
+          <input
+            type="checkbox"
+            name="tag_ids"
+            value="{{ tag.id }}"
+            {% if tag.id in selected_tag_ids %}checked{% endif %}
+          >
+          <span>{{ tag.name }}</span>
+        </label>
+      {% else %}
+        <p>No tags have been created yet</p>
+      {% endfor %}
+    </div>
+  </div>
+
+
+  <div class="form-field">
+    <label for="new_tag">New tags (comma-separated):</label>
+    <input
+      type="text"
+      id="new_tag"
+      name="new_tag"
+      value="{{ form_data.get('new_tag', '') }}"
+    >
+    <small>Enter one or more tags, separated by commas.</small>
   </div>
 
   <button type="submit">{% if editing %}Save changes{% else %}Add reference{% endif %}</button>

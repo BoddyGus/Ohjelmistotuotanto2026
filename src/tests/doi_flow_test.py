@@ -1,5 +1,17 @@
+import pytest
+
 import app as app_module
 from app import app
+
+
+@pytest.fixture(autouse=True)
+def isolate_tag_storage(monkeypatch):
+    monkeypatch.setattr(app_module, "get_tags", lambda: [])
+    monkeypatch.setattr(
+        app_module,
+        "set_tags_for_reference",
+        lambda reference_id, tag_ids: None,
+    )
 
 
 def test_doi_lookup_prefills_editable_form_without_saving(monkeypatch):
@@ -26,6 +38,7 @@ def test_doi_lookup_prefills_editable_form_without_saving(monkeypatch):
     assert b'value="Ada Lovelace"' in response.data
     assert b'value="Original title"' in response.data
     assert b'name="doi"' in response.data
+    assert b'<section class="metadata-lookup" aria-labelledby="doi-lookup-heading">' in response.data
     assert saved_references == []
 
     response = client.post(

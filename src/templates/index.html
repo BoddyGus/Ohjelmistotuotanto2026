@@ -39,6 +39,19 @@
     <input type="text" id="filter-publication" name="publication" value="{{ filters.publication }}">
   </div>
 
+  <div class="filter-field">
+    <label for="filter-tag">Tag</label>
+    <select id="filter-tag" name="tag_id">
+      <option value="">All tags</option>
+      {% for tag in tags %}
+        <option value="{{ tag.id }}"
+        {% if filters.tag_id == tag.id %}selected{% endif %}>
+        {{ tag.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
   <div class="filter-actions">
     <button type="submit">Search and filter</button>
     <a class="button-link" href="{{ url_for('index') }}">Clear search and filters</a>
@@ -58,6 +71,15 @@
         — {{ reference.publication }}
       {% endif %}
     </a>
+
+    {% if reference.tags %}
+      <div>Tags:
+        {% for tag in reference.tags %}
+          {{ tag.name }}{% if not loop.last %}, {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
     <a class="button-link" href="{{ url_for('edit_reference', reference_id=reference.id) }}">Edit</a>
     <a class="button-link button-danger" href="/references/{{ reference.id }}/delete">Delete</a>
   </li>
