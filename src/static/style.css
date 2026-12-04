@@ -140,7 +140,7 @@ button:hover,
   transform: translateY(-1px);
   border-color: var(--accent-strong);
   background-color: var(--accent-strong);
-  box-shadow: 0 6px 15px rgba(23, 107, 101, 0.2);
+  box-shadow: 0 6px 15px rgba(30, 41, 59, 0.18);
   color: #fff;
 }
 
@@ -153,7 +153,7 @@ button:hover::after,
 button:active,
 .button-link:active {
   transform: translateY(0);
-  box-shadow: 0 2px 5px rgba(23, 107, 101, 0.16);
+  box-shadow: 0 2px 5px rgba(30, 41, 59, 0.14);
 }
 
 button:focus-visible,
@@ -450,6 +450,168 @@ select option {
   color: #292524;
 }
 
+.export-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+  gap: 22px;
+  align-items: start;
+  margin-top: 26px;
+}
+
+.reference-selection,
+.reference-selection form {
+  min-width: 0;
+}
+
+.selection-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+  padding: 0 0 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+.selection-toolbar p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button.button-secondary {
+  min-height: 36px;
+  padding: 7px 12px;
+  border-color: var(--border);
+  background: #f5f5f4;
+  box-shadow: none;
+  color: #44403c;
+  font-size: 0.86rem;
+}
+
+button.button-secondary:hover {
+  transform: none;
+  border-color: #d6d3d1;
+  background: #e7e5e4;
+  box-shadow: 0 3px 8px rgba(28, 25, 23, 0.07);
+  color: #292524;
+}
+
+button.button-secondary:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+
+.reference-list {
+  margin: 0 0 15px;
+}
+
+.reference-item[hidden] {
+  display: none;
+}
+
+.reference-pagination {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 17px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.reference-pagination[hidden] {
+  display: none;
+}
+
+#reference-page-status {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.reference-selection-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 5px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.reference-selection-toggle input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.reference-selection-toggle input:focus-visible {
+  outline: 3px solid rgba(180, 83, 9, 0.45);
+  outline-offset: 2px;
+}
+
+.export-selected-button {
+  width: 100%;
+}
+
+.bibtex-preview-panel {
+  position: sticky;
+  top: 20px;
+  min-width: 0;
+  max-height: min(72vh, 680px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.bibtex-preview-panel h2 {
+  margin-bottom: 13px;
+  font-size: 1.35rem;
+}
+
+.bibtex-preview-panel pre {
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #f5f5f4;
+  color: #292524;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bibtex-preview-panel [hidden] {
+  display: none !important;
+}
+
+.preview-empty-message {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed #d6d3d1;
+  border-radius: 9px;
+  background: #f5f5f4;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
 .empty-message {
   margin-top: 26px;
   padding: 21px;
@@ -513,6 +675,15 @@ select option {
   .filter-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .export-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bibtex-preview-panel {
+    position: static;
+    max-height: none;
+  }
 }
 
 @media (max-width: 560px) {
@@ -528,6 +699,19 @@ select option {
   .filter-form {
     grid-template-columns: minmax(0, 1fr);
     padding: 16px;
+  }
+
+  .selection-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .selection-actions {
+    width: 100%;
+  }
+
+  .selection-actions button {
+    flex: 1;
   }
 
   .filter-actions {

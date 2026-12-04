@@ -19,6 +19,10 @@ See our [group rules](grouprules.md)
 
 [Sprint 3 backlog](https://github.com/users/BoddyGus/projects/4/views/5)
 
+## BibTeX export
+
+On the reference list, choose which references to export and review the live BibTeX preview. All visible references are selected by default; use Select all or Clear all to update the selection. The downloaded file contains the references shown in the preview.
+
 ## DoD
 
 A task is complete when:

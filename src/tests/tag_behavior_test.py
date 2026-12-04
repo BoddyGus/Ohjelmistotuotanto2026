@@ -3,7 +3,7 @@ from sqlalchemy import text
 
 from app import app
 from config import db
-from db_helper import ensure_schema, setup_db
+from db_helper import ensure_schema, reset_db, setup_db
 from repositories.reference_repository import add_reference, get_references
 from repositories.tag_repository import (
     create_tag,
@@ -37,6 +37,21 @@ def test_ensure_schema_adds_tag_tables_without_dropping_existing_references():
         assert reference.id == reference_id
         assert reference.title == "Existing title"
         assert get_tags() == []
+
+
+@pytest.mark.usefixtures("client")
+def test_reset_db_clears_reference_tags_before_references():
+    with app.app_context():
+        tag_id = create_tag("reading")
+        reference_id = add_reference(
+            "tagged-reference", "book", "Author", "Tagged title", 2024, None
+        )
+        set_tags_for_reference(reference_id, [tag_id])
+
+        reset_db()
+
+        assert get_references() == []
+        assert [tag.name for tag in get_tags()] == ["reading"]
 
 
 def reference_form(citation_key, tag_ids=None, new_tag=""):
