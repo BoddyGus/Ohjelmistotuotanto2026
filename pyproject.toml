@@ -22,7 +22,27 @@ dev = [
     "robotframework-browser-batteries (>=20.5.0)",
     "pytest (>=8.4.2,<10.0.0)",
     "pylint>=4.1.5",
+    "pytest-cov>=7.1.0",
 ]
 
 [tool.uv]
 package = false
+
+[tool.coverage.run]
+source = ["src"]
+
+[tool.coverage.report]
+include = [
+    "src/app.py",
+    "src/entities/reference.py",
+    "src/entities/tag.py",
+    "src/reference_types.py",
+    "src/reference_validation.py",
+    "src/repositories/bibtex_formatter.py",
+    "src/repositories/reference_repository.py",
+    "src/repositories/tag_repository.py",
+    "src/services/doi_lookup.py",
+    "src/services/publication_url.py",
+    "src/util.py",
+]
+show_missing = true
