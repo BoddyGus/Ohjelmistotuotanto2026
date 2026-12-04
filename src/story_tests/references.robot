@@ -42,7 +42,7 @@ User can open reference details from the list
     Fill Text  [name="publication"]  Publisher
     Click  button >> text=Add reference
     Get Text  body  *=  Reference added successfully.
-    Click  text=detail1
+    Click  css=.reference-link
     Get Text  h1  ==  Reference details
     Get Text  body  *=  detail1
     Get Text  body  *=  book
@@ -59,7 +59,7 @@ User can return from reference details to the list
     Fill Text  [name="title"]  Compilers
     Fill Text  [name="year"]  1952
     Click  button >> text=Add reference
-    Click  text=detail2
+    Click  css=.reference-link
     Click  text=Back to reference list
     Get Title  ==  Pooki - References
     Get Text  body  *=  detail2
@@ -73,7 +73,7 @@ User can edit an existing reference including its citation key
     Fill Text  [name="year"]  2020
     Fill Text  [name="publication"]  Original Publisher
     Click  button >> text=Add reference
-    Click  text=before-edit
+    Click  css=.reference-link
     Click  text=Edit reference
     Get Text  h1  ==  Edit reference
     Get Property  [name="citation_key"]  value  ==  before-edit
@@ -170,5 +170,5 @@ User can add multiple new tags to a reference
     Fill Text  [name="new_tag"]  Literature, Research
     Click  button >> text=Add reference
     Get Text  body  *=  Reference added successfully.
-    Click  text=multiple-tags
+    Click  css=.reference-link
     Get Text  body  *=  Literature, Research

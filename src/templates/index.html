@@ -16,7 +16,6 @@
 <h1>Pooki - References</h1>
 
 <a class="button-link" href="/new_reference">Add a new reference</a>
-<a class="button-link" href="/export/bibtex">Export references as BibTeX</a>
 
 <form class="filter-form" method="get" action="{{ url_for('index') }}">
   <div class="filter-field">
@@ -58,36 +57,81 @@
   </div>
 </form>
 
-{% if references %}
-<ul class="reference-list">
-  {% for reference in references %}
-  <li class="reference-item">
-    <a class="reference-link" href="/references/{{ reference.id }}">
-      <strong>{{ reference.citation_key }}</strong>
-      — {{ reference.author }},
-      <em>{{ reference.title }}</em>
-      ({{ reference.year }})
-      {% if reference.publication %}
-        — {{ reference.publication }}
-      {% endif %}
-    </a>
-
-    {% if reference.tags %}
-      <div>Tags:
-        {% for tag in reference.tags %}
-          {{ tag.name }}{% if not loop.last %}, {% endif %}
-        {% endfor %}
+<div class="export-layout" data-preview-url="{{ url_for('preview_bibtex') }}">
+  <section class="reference-selection" aria-label="Select references for BibTeX export">
+    <form id="bibtex-export-form" method="post" action="{{ url_for('export_bibtex') }}">
+      <div class="selection-toolbar">
+        <p id="selection-count" role="status" aria-live="polite">
+          {{ references|length }} of {{ references|length }} selected
+        </p>
+        <div class="selection-actions">
+          <button type="button" class="button-secondary" id="select-all-references">Select all</button>
+          <button type="button" class="button-secondary" id="clear-all-references">Clear all</button>
+        </div>
       </div>
-    {% endif %}
 
-    <a class="button-link" href="{{ url_for('edit_reference', reference_id=reference.id) }}">Edit</a>
-    <a class="button-link button-danger" href="/references/{{ reference.id }}/delete">Delete</a>
-  </li>
-  {% endfor %}
-</ul>
-{% elif filters_active %}
-<p class="empty-message">No references match your search or filters.</p>
-{% else %}
-<p class="empty-message">No references have been added.</p>
-{% endif %}
+      {% if references %}
+      <ul class="reference-list">
+        {% for reference in references %}
+        <li class="reference-item">
+          <label class="reference-selection-toggle" for="include-reference-{{ reference.id }}">
+            <input
+              type="checkbox"
+              id="include-reference-{{ reference.id }}"
+              name="reference_ids"
+              value="{{ reference.id }}"
+              aria-label="Include {{ reference.citation_key }} in BibTeX export"
+              checked
+            >
+            <span>Include</span>
+          </label>
+
+          <a class="reference-link" href="/references/{{ reference.id }}">
+            <strong>{{ reference.citation_key }}</strong>
+            — {{ reference.author }},
+            <em>{{ reference.title }}</em>
+            ({{ reference.year }})
+            {% if reference.publication %}
+              — {{ reference.publication }}
+            {% endif %}
+          </a>
+
+          {% if reference.tags %}
+            <div>Tags:
+              {% for tag in reference.tags %}
+                {{ tag.name }}{% if not loop.last %}, {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <a class="button-link" href="{{ url_for('edit_reference', reference_id=reference.id) }}">Edit</a>
+          <a class="button-link button-danger" href="/references/{{ reference.id }}/delete">Delete</a>
+        </li>
+        {% endfor %}
+      </ul>
+      <nav id="reference-pagination" class="reference-pagination" aria-label="Reference list pages" hidden>
+        <button type="button" class="button-secondary" id="previous-reference-page">Previous</button>
+        <span id="reference-page-status" role="status" aria-live="polite"></span>
+        <button type="button" class="button-secondary" id="next-reference-page">Next</button>
+      </nav>
+      {% elif filters_active %}
+      <p class="empty-message">No references match your search or filters.</p>
+      {% else %}
+      <p class="empty-message">No references have been added.</p>
+      {% endif %}
+
+      <button type="submit" class="export-selected-button">Download selected BibTeX</button>
+    </form>
+  </section>
+
+  <section class="bibtex-preview-panel" aria-labelledby="bibtex-preview-heading">
+    <h2 id="bibtex-preview-heading">BibTeX preview</h2>
+    <p id="bibtex-preview-empty" class="preview-empty-message" role="status" aria-live="polite" {% if references %}hidden{% endif %}>
+      No references are selected. Select one or more references to build your BibTeX export.
+    </p>
+    <pre id="bibtex-preview" aria-label="Selected BibTeX references" aria-busy="false" {% if not references %}hidden{% endif %}>{{ bibtex_preview }}</pre>
+  </section>
+</div>
+
+<script src="{{ url_for('static', filename='bibtex_preview.js') }}" defer></script>
 {% endblock %}
