@@ -26,6 +26,10 @@ See our [group rules](grouprules.md)
 
 The Codecov badge above shows the latest unit test coverage. Coverage is limited to application, entity, validation, repository, service, and utility modules suitable for unit testing. The [latest GitHub Actions run](https://github.com/BoddyGus/Ohjelmistotuotanto2026/actions/workflows/ci.yaml) also publishes an HTML report as the `unit-test-coverage-report` artifact. Configure the repository's `CODECOV_TOKEN` Actions secret to enable Codecov uploads.
 
+## BibTeX export
+
+On the reference list, choose which references to export and review the live BibTeX preview. All visible references are selected by default; use Select all or Clear all to update the selection. The downloaded file contains the references shown in the preview.
+
 ## DoD
 
 A task is complete when:
