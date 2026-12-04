@@ -7,6 +7,7 @@ from config import app, db
 
 def reset_db():
     print("Clearing contents from table bibliographic_references")
+    db.session.execute(text("DELETE FROM reference_tags"))
     db.session.execute(text("DELETE FROM bibliographic_references"))
     db.session.commit()
 

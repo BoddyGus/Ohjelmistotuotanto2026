@@ -1,6 +1,7 @@
 
 from flask import render_template, jsonify, request, flash, redirect, url_for, Response, abort
 from sqlalchemy.exc import IntegrityError
+from werkzeug.exceptions import BadRequest
 
 from db_helper import reset_db
 from repositories import reference_repository
@@ -72,6 +73,47 @@ def add_new_tags(tag_names, selected_tag_ids):
 
     return list(dict.fromkeys(selected_tag_ids))
 
+def format_references_as_bibtex(references):
+    formatters = {
+        "inproceedings": format_inproceeding_reference,
+        "article": format_article_reference,
+        "book": format_book_reference,
+    }
+
+    entries = []
+    for reference in references:
+        formatter = formatters.get(reference.type)
+        if formatter is None:
+            abort(500, description=f"Unsupported reference type: {reference.type}")
+        entries.append(formatter(reference))
+
+    return "\n\n".join(entries)
+
+def selected_references(reference_ids):
+    if not isinstance(reference_ids, list):
+        abort(400, description="Reference IDs must be provided as a list.")
+
+    parsed_ids = []
+    for reference_id in reference_ids:
+        if isinstance(reference_id, bool):
+            abort(400, description="Reference IDs must be positive integers.")
+        try:
+            parsed_id = int(reference_id)
+        except (TypeError, ValueError):
+            abort(400, description="Reference IDs must be positive integers.")
+        if parsed_id <= 0 or str(parsed_id) != str(reference_id):
+            abort(400, description="Reference IDs must be positive integers.")
+        parsed_ids.append(parsed_id)
+
+    references_by_id = {reference.id: reference for reference in get_references()}
+    if any(reference_id not in references_by_id for reference_id in parsed_ids):
+        abort(400, description="One or more selected references no longer exist.")
+
+    return [
+        references_by_id[reference_id]
+        for reference_id in dict.fromkeys(parsed_ids)
+    ]
+
 @app.route("/")
 def index():
     filters = {
@@ -88,6 +130,7 @@ def index():
     return render_template(
         "index.html",
         references=references,
+        bibtex_preview=format_references_as_bibtex(references),
         filters=filters,
         filters_active=filters_active,
         tags=get_tags(),
@@ -362,23 +405,32 @@ if test_env:
         return jsonify({'message': "db reset"})
 
 
-@app.route("/export/bibtex")
-def export_bibtex():
-    formatters = {
-        "inproceedings": format_inproceeding_reference,
-        "article": format_article_reference,
-        "book": format_book_reference,
-    }
+@app.route("/preview/bibtex", methods=["POST"])
+def preview_bibtex():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "A valid JSON request is required."}), 400
 
-    entries = []
-    for reference in get_references():
-        formatter = formatters.get(reference.type)
-        if formatter is None:
-            abort(500, description=f"Unsupported reference type: {reference.type}")
-        entries.append(formatter(reference))
+    try:
+        references = selected_references(data.get("reference_ids"))
+    except BadRequest as error:
+        return jsonify({"error": error.description}), 400
+
+    return jsonify({
+        "bibtex": format_references_as_bibtex(references),
+        "count": len(references),
+    })
+
+@app.route("/export/bibtex", methods=["GET", "POST"])
+def export_bibtex():
+    references = (
+        selected_references(request.form.getlist("reference_ids"))
+        if request.method == "POST"
+        else get_references()
+    )
 
     return Response(
-        "\n\n".join(entries),
+        format_references_as_bibtex(references),
         mimetype="application/x-bibtex",
         headers={"Content-Disposition": 'attachment; filename="references.bib"'},
     )
