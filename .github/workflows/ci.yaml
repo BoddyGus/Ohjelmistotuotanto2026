@@ -25,10 +25,24 @@ jobs:
       - name: Install dependencies
         run: uv sync
       - name: Run unit tests
-        run: uv run pytest src/tests
+        run: uv run pytest --cov --cov-report=term-missing --cov-report=html:coverage_html src/tests
       - name: Run Pylint
         run: PYTHONPATH=src uv run pylint src
+      - name: Generate coverage XML
+        run: uv run coverage xml
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v5
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       - name: Install Playwright browser
         run: uv run rfbrowser install --with-deps chromium
       - name: Run robot tests
         run: bash run_robot_tests.sh
+      - name: Upload unit test coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-coverage-report
+          path: coverage_html/
+          if-no-files-found: warn
+          retention-days: 30
