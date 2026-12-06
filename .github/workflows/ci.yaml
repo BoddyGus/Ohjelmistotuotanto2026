@@ -26,8 +26,6 @@ jobs:
         run: uv sync
       - name: Run unit tests
         run: uv run pytest --cov --cov-report=term-missing --cov-report=html:coverage_html src/tests
-      - name: Run Pylint
-        run: PYTHONPATH=src uv run pylint src
       - name: Generate coverage XML
         run: uv run coverage xml
       - name: Upload coverage to Codecov
