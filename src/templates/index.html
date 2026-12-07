@@ -61,7 +61,7 @@
   <section class="reference-selection" aria-label="Select references for BibTeX export">
     <form id="bibtex-export-form" method="post" action="{{ url_for('export_bibtex') }}">
       <div class="selection-toolbar">
-        <p id="selection-count" role="status" aria-live="polite">
+        <p id="selection-count" role="status" aria-live="polite" aria-atomic="true">
           {{ references|length }} of {{ references|length }} selected
         </p>
         <div class="selection-actions">
@@ -80,7 +80,7 @@
               id="include-reference-{{ reference.id }}"
               name="reference_ids"
               value="{{ reference.id }}"
-              aria-label="Include {{ reference.citation_key }} in BibTeX export"
+              aria-label="Include {{ reference.citation_key }}: {{ reference.title }} ({{ reference.year }}) in BibTeX export"
               checked
             >
             <span>Include</span>
@@ -129,7 +129,7 @@
     <p id="bibtex-preview-empty" class="preview-empty-message" role="status" aria-live="polite" {% if references %}hidden{% endif %}>
       No references are selected. Select one or more references to build your BibTeX export.
     </p>
-    <pre id="bibtex-preview" aria-label="Selected BibTeX references" aria-busy="false" {% if not references %}hidden{% endif %}>{{ bibtex_preview }}</pre>
+    <pre id="bibtex-preview" aria-labelledby="bibtex-preview-heading" tabindex="0" aria-busy="false" {% if not references %}hidden{% endif %}>{{ bibtex_preview }}</pre>
   </section>
 </div>
 

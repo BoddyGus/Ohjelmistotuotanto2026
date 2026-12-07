@@ -57,7 +57,7 @@ Selecting references updates the BibTeX preview and download
     Get Text  id=bibtex-preview  *=  @book{preview-keep,
     Get Text  id=bibtex-preview  *=  @book{preview-skip,
 
-    Uncheck Checkbox  css=input[aria-label="Include preview-skip in BibTeX export"]
+    Uncheck Checkbox  css=input[aria-label="Include preview-skip: Preview Skipped Book (2026) in BibTeX export"]
     Get Text  id=selection-count  ==  1 of 2 selected
     Wait For Elements State  css=pre#bibtex-preview[aria-busy="false"]  visible  timeout=5s
     ${preview}=  Get Text  id=bibtex-preview
@@ -70,6 +70,25 @@ Selecting references updates the BibTeX preview and download
     ${bib}=  Get File  ${OUTPUT DIR}${/}references-selected.bib
     Should Contain  ${bib}  @book{preview-keep,
     Should Not Contain  ${bib}  preview-skip
+
+
+Keyboard users can select references and use bulk actions
+    Add Test Reference  keyboard-one  Keyboard First Book
+    Add Test Reference  keyboard-two  Keyboard Second Book
+
+    Go To  ${HOME_URL}
+    Focus  css=input[aria-label="Include keyboard-one: Keyboard First Book (2026) in BibTeX export"]
+    Press Keys  css=input[aria-label="Include keyboard-one: Keyboard First Book (2026) in BibTeX export"]  Space
+    Get Text  id=selection-count  ==  1 of 2 selected
+
+    Focus  id=clear-all-references
+    Press Keys  id=clear-all-references  Enter
+    Get Text  id=selection-count  ==  0 of 2 selected
+
+    Focus  id=select-all-references
+    Press Keys  id=select-all-references  Enter
+    Get Text  id=selection-count  ==  2 of 2 selected
+    Wait For Elements State  css=pre#bibtex-preview[aria-busy="false"]  visible  timeout=5s
 
 
 User can select and clear all references
@@ -99,7 +118,7 @@ Reference list pagination keeps selection and preview across pages
     Get Text  id=reference-page-status  ==  Page 1 of 2
     Click  id=next-reference-page
     Get Text  id=reference-page-status  ==  Page 2 of 2
-    Uncheck Checkbox  css=input[aria-label="Include page-6 in BibTeX export"]
+    Uncheck Checkbox  css=input[aria-label="Include page-6: Page Book 6 (2026) in BibTeX export"]
     Get Text  id=selection-count  ==  6 of 7 selected
     Wait For Elements State  css=pre#bibtex-preview[aria-busy="false"]  visible  timeout=5s
 
@@ -118,5 +137,5 @@ Reference list pagination keeps selection and preview across pages
 
     Click  id=previous-reference-page
     Get Text  id=reference-page-status  ==  Page 1 of 2
-    Get Checkbox State  css=input[aria-label="Include page-1 in BibTeX export"]  ==  checked
-    Get Checkbox State  css=input[aria-label="Include page-6 in BibTeX export"]  ==  unchecked
+    Get Checkbox State  css=input[aria-label="Include page-1: Page Book 1 (2026) in BibTeX export"]  ==  checked
+    Get Checkbox State  css=input[aria-label="Include page-6: Page Book 6 (2026) in BibTeX export"]  ==  unchecked

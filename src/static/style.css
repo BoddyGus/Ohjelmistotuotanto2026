@@ -598,6 +598,11 @@ button.button-secondary:disabled {
   overflow-wrap: anywhere;
 }
 
+.bibtex-preview-panel pre:focus-visible {
+  outline: 3px solid rgba(180, 83, 9, 0.65);
+  outline-offset: 3px;
+}
+
 .bibtex-preview-panel [hidden] {
   display: none !important;
 }

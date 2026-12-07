@@ -39,7 +39,17 @@ def test_selection_controls_and_responsive_preview_are_present(client):
     assert 'id="reference-pagination"' in html
     assert 'id="next-reference-page"' in html
     assert 'class="bibtex-preview-panel"' in html
+    assert 'aria-labelledby="bibtex-preview-heading"' in html
+    assert 'id="bibtex-preview" aria-labelledby="bibtex-preview-heading" tabindex="0"' in html
+    assert 'id="selection-count" role="status" aria-live="polite" aria-atomic="true"' in html
     assert "No references are selected." in html
+
+
+def test_reference_selection_names_identify_the_reference(client):
+    html = client.get("/").get_data(as_text=True)
+
+    assert 'aria-label="Include book-key: A Book (2024) in BibTeX export"' in html
+    assert 'aria-label="Include article-key: An Article (2023) in BibTeX export"' in html
 
 
 def test_reference_pagination_is_hidden_until_javascript_checks_page_count(client):
