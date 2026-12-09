@@ -2,6 +2,7 @@ import pytest
 
 import app as app_module
 from app import app
+from entities.tag import Tag
 
 
 @pytest.fixture(autouse=True)
@@ -16,6 +17,7 @@ def isolate_tag_storage(monkeypatch):
 
 def test_doi_lookup_prefills_editable_form_without_saving(monkeypatch):
     saved_references = []
+    monkeypatch.setattr(app_module, "get_tags", lambda: [Tag(7, "research")])
     metadata = {
         "doi": "10.1234/example",
         "citation_key": "lovelace2020",
@@ -42,6 +44,8 @@ def test_doi_lookup_prefills_editable_form_without_saving(monkeypatch):
     assert b'value="Ada Lovelace"' in response.data
     assert b'value="Original title"' in response.data
     assert b'name="doi"' in response.data
+    assert b'value="7"' in response.data
+    assert b"research" in response.data
     assert (
         b'<section class="metadata-lookup" aria-labelledby="doi-lookup-heading">'
         in response.data

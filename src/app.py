@@ -271,10 +271,18 @@ def lookup_doi_view():
             "add_reference.html",
             form_data={"doi": doi},
             editing=False,
+            tags=get_tags(),
+            selected_tag_ids=[],
         ), 400
 
     flash("DOI metadata retrieved. Review the fields before adding the reference.", "success")
-    return render_template("add_reference.html", form_data=form_data, editing=False)
+    return render_template(
+        "add_reference.html",
+        form_data=form_data,
+        editing=False,
+        tags=get_tags(),
+        selected_tag_ids=[],
+    )
 
 
 @app.route("/references/<int:reference_id>")
