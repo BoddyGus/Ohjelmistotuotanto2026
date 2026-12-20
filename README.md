@@ -22,6 +22,9 @@ See our [group rules](grouprules.md)
 
 [Sprint 3 backlog](https://github.com/users/BoddyGus/projects/4/views/5)
 
+## Report
+[Final report (raportti.md)](https://github.com/BoddyGus/Ohjelmistotuotanto2026/blob/main/raportti.md)
+
 ## Unit test coverage
 
 The Codecov badge above shows the latest unit test coverage. Coverage is limited to application, entity, validation, repository, service, and utility modules suitable for unit testing. The [latest GitHub Actions run](https://github.com/BoddyGus/Ohjelmistotuotanto2026/actions/workflows/ci.yaml) also publishes an HTML report as the `unit-test-coverage-report` artifact. Configure the repository's `CODECOV_TOKEN` Actions secret to enable Codecov uploads.
